@@ -1,0 +1,11 @@
+
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">
+    <mirrors>
+        <mirror>
+            <id>google-maven-central-asia</id>
+            <name>Google Asia Pacific Maven Central Mirror</name>
+            <url>https://maven-central-asia.storage-download.googleapis.com/maven2/</url>
+            <mirrorOf>central</mirrorOf>
+        </mirror>
+    </mirrors>
+</settings>

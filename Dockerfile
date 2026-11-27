@@ -1,5 +1,6 @@
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /workspace
+COPY settings.xml /root/.m2/settings.xml
 COPY pom.xml .
 RUN mvn -q -DskipTests dependency:go-offline
 COPY src ./src
