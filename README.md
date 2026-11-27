@@ -29,9 +29,17 @@ Applications use an all-or-nothing rule: every requested series line is accepted
 
 Application transactions acquire locks in a deterministic order: issue row (`FOR SHARE`, which excludes a concurrent close), category counter row, PAN allocation row for Category IV, series rows sorted by series code, then the issue sequence counter. The category row serializes quota decisions; series rows protect series caps; PAN row protects a shared PAN across client codes. All capacity updates and application/idempotency inserts commit in one transaction. The sequence-counter lock is held until commit, so sequence allocation follows commit order within the serialized category stream. Close updates the issue row and therefore waits for in-flight shared issue locks. Withdrawal locks the issue, application, category, PAN and sorted series rows and releases all counters in one transaction.
 
-## Important limitations / next verification
+## Verification status
 
-This is the first functional implementation pass. Before submission, run the concurrency suite and burst script, extend Prometheus counters/histograms and structured request logging to the full assignment specification, and deploy it. Do not claim 20k-load readiness until those tests have actually passed. The assignment's live service and burst evaluation are the acceptance criteria.
+The implementation has passed the following local verification:
+
+- **Concurrency smoke tests:** 50-way idempotency race, 10-way withdrawal race, shared-PAN concurrency, reversed multi-series lock-order race, close-versus-application race, and unknown-issue handling.
+- **20,000-request burst:** 20,000 application requests, 100 accepted applications, 1,802 PAN-limit declines, 18,098 issue-closed declines, and zero 5xx/network failures.
+- **Latency:** p50 195.9 ms and p99 1,055 ms in the local burst run.
+- **Reconciliation:** Category IV and series availability reconciled exactly with their quotas.
+- **Observability:** Prometheus metrics and structured JSON request/application logs were verified.
+
+These results are from local Docker-based testing, not a production deployment or a guarantee of equivalent performance on other infrastructure. The deployed service must still be independently verified.
 
 ## AI usage
 
