@@ -1,0 +1,1 @@
+ALTER TABLE clients ADD COLUMN masked_pan VARCHAR(10);
